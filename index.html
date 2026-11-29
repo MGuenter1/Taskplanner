@@ -209,7 +209,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .grip:focus-vis
 body.readonly form#add, body.readonly .grip, body.readonly .del, body.readonly .c-form, body.readonly .c-del, body.readonly .hint { display: none; }
 body.readonly .card { padding-left: 10px; grid-template-columns: minmax(0, 1fr) auto; }
 body.readonly .meta, body.readonly .comments { grid-column: 1 / -1; }
-body.readonly .prio, body.readonly .assignee { pointer-events: none; }
+body.readonly .prio, body.readonly .assignee { cursor: default; }
 
 .ghost {
   position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; margin: 0;
@@ -647,9 +647,11 @@ body.logged-out form#add, body.logged-out .toolbar, body.logged-out #board, body
       requestAnimationFrame(() => document.getElementById("cancel-" + t.id)?.focus());
     };
 
+    const readonly = document.body.classList.contains("readonly");
     const meta = document.createElement("div"); meta.className = "meta";
     const p = document.createElement("button"); p.type = "button"; p.className = "prio p" + t.prio;
-    p.textContent = PRIO[t.prio]; p.title = "Priorität wechseln";
+    p.textContent = PRIO[t.prio];
+    if (readonly) p.disabled = true; else p.title = "Priorität wechseln";
     p.onclick = () => save(t.id, { prio: (t.prio % 3) + 1 });
     meta.append(p);
     if (t.due) {
@@ -663,6 +665,7 @@ body.logged-out form#add, body.logged-out .toolbar, body.logged-out #board, body
       const sel = document.createElement("select"); sel.className = "assignee"; sel.id = "who-" + t.id;
       sel.setAttribute("aria-label", "Zuständig für " + t.title);
       memberOptions(sel, t.assignee || "", "Niemand");
+      sel.disabled = readonly;
       sel.onchange = () => save(t.id, { assignee: sel.value });
       who.append(avatar(t.assignee), sel);
       meta.append(who);
