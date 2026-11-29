@@ -77,7 +77,11 @@ grant select, insert, update, delete on public.members, public.tasks, public.com
 -- Mitglieder: alle Mitglieder sehen die Liste, nur der Besitzer lädt ein / entfernt.
 create policy "members: lesen"    on public.members for select to authenticated using (public.my_role() is not null);
 create policy "members: einladen" on public.members for insert to authenticated with check (public.my_role() = 'owner' and role <> 'owner');
-create policy "members: ändern"   on public.members for update to authenticated using (public.my_role() = 'owner') with check (public.my_role() = 'owner');
+-- Ändern nur bei Nicht-Besitzern und ohne jemanden zum Besitzer zu machen: kein zweiter Besitzer,
+-- und der Besitzer kann sich nicht selbst herabstufen. Den eigenen Namen ändert set_nickname().
+create policy "members: ändern"   on public.members for update to authenticated
+  using      (public.my_role() = 'owner' and role <> 'owner')
+  with check (public.my_role() = 'owner' and role <> 'owner');
 create policy "members: entfernen" on public.members for delete to authenticated using (public.my_role() = 'owner' and user_id is distinct from auth.uid());
 
 -- Aufgaben: alle Mitglieder lesen, Besitzer und Bearbeiter schreiben.
